@@ -160,6 +160,18 @@ class Labels(unittest.TestCase):
         for read, want in cases.items():
             self.assertEqual(ic.parse_label(read), want, repr(read))
 
+    def test_parse_wedge_takes_the_label_on_the_wedge_line(self):
+        read = ("Saturated\nBest wedge: lab and pathology notification "
+                "checks, Crowded\nEvidence follows.")
+        self.assertEqual(ic.parse_wedge(read), "Crowded")
+        self.assertEqual(ic.parse_wedge("**Best wedge:** none, Saturated"), "Saturated")
+        self.assertEqual(ic.parse_wedge("Saturated\nNo wedge line."), "Unlabelled")
+
+    def test_limited_threads_reads_only_the_opening(self):
+        notes = {"a": "DEPTH: LIMITED\n# Findings", "b": "# Findings\n" + "x" * 700
+                 + "quoted: DEPTH: LIMITED"}
+        self.assertEqual(ic.limited_threads(notes), ["a"])
+
     def test_overall_label(self):
         self.assertEqual(ic.overall_label(["Open", "Open", "Crowded"]), "Open")
         self.assertEqual(ic.overall_label(["Open", "Crowded", "Saturated"]), "Split")

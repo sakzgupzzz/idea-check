@@ -27,9 +27,18 @@ threads in parallel in one message. Do not omit or trim the shared block.
 ## Shared block
 
 ```
-Assume prior art exists and hunt for it. Your job is to find who occupies
-this space, not to confirm it is empty. Report who occupies this space,
-bluntly.
+Assume prior art exists and hunt for it. Do not confirm the space is
+empty; find who occupies it and report them bluntly. Hunt just as hard
+for evidence that the problem is still unsolved where those occupants
+operate: audits, outcome data, failure rates, complaints, open
+solicitations, home-built workarounds. Occupied and solved are different
+findings. Report both.
+
+The idea below lists its components. For every occupant, say which
+components it covers, for which buyer, and what shows it is in use there.
+An occupant that could add a component, a platform that might absorb it,
+and a buyer's partial in-house fix are risks, not coverage; label them as
+such.
 
 Where you find nothing, write "found nothing, which is not the same as
 absent" and list what you did not check.
@@ -52,6 +61,10 @@ Use web search and fetch. Prefer primary sources: the product's own pricing
 page for pricing, the GitHub repo page for stars and last commit, Google
 Patents or USPTO for patents, arXiv or a journal for papers, Crunchbase or
 press for shutdowns and acquisitions.
+
+End with a "Research depth" line: how many searches and fetches you ran,
+and whether a limit stopped you before you covered your brief. If one did,
+also put "DEPTH: LIMITED" on the first line of your findings.
 ```
 
 ## Output instruction: skill
@@ -88,6 +101,12 @@ For each occupant found, state how close it is to the idea on a rough scale
 (same thing, overlapping, adjacent) and, specifically, what it does NOT
 cover. The gaps in existing products are more useful than the list of
 products.
+
+Then, for each component of the idea, give the evidence on whether the
+need behind it is still unmet for the target buyer: audit findings,
+outcome or quality data, open solicitations, documented workarounds.
+Where occupants exist and the need persists anyway, say so plainly; that
+is a gap in execution, not an empty space.
 ```
 
 ## Thread 2: adjacent incumbents
@@ -109,7 +128,12 @@ already lives in.
 
 Products in this space more often die to an incumbent adding the feature
 from above than to a startup competing head on, so name the most likely
-absorber explicitly and say how far along they already are.
+absorber explicitly and say how far along they already are. Put each
+absorber in one of three states: shipping this component to the target
+buyer now (cite the evidence of use), shipping something adjacent, or able
+to build it. Only the first is coverage. If the buyer itself is the
+absorber (its own staff, in-house tools, its system of record), say so
+and give any outcome evidence on whether its own fix works.
 
 Once you have named the most likely absorber, audit it directly instead of
 relying on keyword search. Open its public GitHub organizations (including
@@ -168,21 +192,43 @@ stars and last commit; features inside subscriptions the target user
 probably already pays for (office suites, cloud consoles, IDEs, CRMs,
 whatever fits the segment).
 
-Be concrete about the fraction. If free tooling does most of it, say what
-percentage and what the remaining delta is. The remaining delta is the only
-thing that could be sold.
+Be concrete about the fraction, component by component, not only in
+total. If free tooling does most of it, say what percentage and what the
+remaining delta is. The remaining delta is the only thing that could be
+sold; name which component it sits in.
 ```
 
 ## Label definitions
 
 ```
-- Open: no occupant covers the core of the idea; the commodity floor leaves
-  a real delta; the graveyard is empty or failed for reasons that no longer
-  hold.
-- Crowded: several occupants cover most of it; a wedge exists but incumbents
-  are close; the economics are plausible for a narrowed segment.
-- Saturated: direct occupants with published pricing, an incumbent already
-  bundling it, or a graveyard showing the segment cannot pay.
+Label the space against the idea's core component (the job the idea
+exists to do, named in the idea), not against the category around it.
+
+Counting rules, for every label:
+- A component is covered only when the notes show a named occupant doing
+  it for this buyer, with evidence of use. An occupant that could add it,
+  a platform that might absorb it, and a buyer's partial in-house fix are
+  risks, not coverage.
+- Occupied is not solved. Outcome evidence that the need persists
+  (audits, failure rates, open solicitations) counts against Saturated
+  even when occupants exist.
+- Barriers specific to one team (certifications, set-asides, security
+  approvals, capital) are conditions, not occupancy, unless the notes show
+  they shut out every new entrant.
+- A thread marked DEPTH: LIMITED cannot establish coverage or a met need
+  by its silence.
+
+- Open: no occupant is shown doing the core component for this buyer, and
+  the notes show the need behind it persists. Other components may be
+  covered.
+- Crowded: occupants cover the core component somewhere, but the notes
+  document a segment, workflow step, buyer type, channel or outcome where
+  it is not covered or the need persists; or the core is unoccupied but
+  evidence that the need persists is thin.
+- Saturated: occupants cover the core component for this buyer with
+  evidence of use, and the notes show no documented gap where the need
+  persists; or the graveyard shows that every buyer who wants it cannot
+  pay.
 ```
 
 ## Readers
@@ -210,8 +256,10 @@ They describe the landscape around this idea: {IDEA}
 Label the landscape with exactly one of these:
 {LABEL_DEFINITIONS}
 
-Reply with the label alone on the first line, then at most three sentences
-giving the evidence that decided it. Do not hedge between labels.
+Reply with the label alone on the first line. On the second line write
+"Best wedge:", the narrowest segment, workflow step, buyer or channel the
+notes support, and that wedge's own label. Then at most three sentences
+giving the evidence that decided both. Do not hedge between labels.
 ```
 
 ## Reader 2
@@ -228,8 +276,11 @@ only what is in them.
 Decide how occupied this space is. Choose exactly one label:
 {LABEL_DEFINITIONS}
 
-Put the label alone on the first line. Then, in at most three sentences,
-name the evidence that settled it. Commit to one label; do not hedge.
+Put the label alone on the first line. On the next line, starting "Best
+wedge:", name the most promising narrow slice the notes point to (a
+segment, a step, a buyer or a channel) and label that slice too. Then, in
+at most three sentences, name the evidence that settled both. Commit to
+one label each; do not hedge.
 ```
 
 ## Reader 3
@@ -247,8 +298,10 @@ Which of these three labels fits the landscape the notes describe? Pick
 exactly one:
 {LABEL_DEFINITIONS}
 
-First line: the label and nothing else. After it, at most three sentences
-on the evidence that decided it. Do not split the difference between labels.
+First line: the label and nothing else. Second line: "Best wedge:"
+followed by the narrowest opening the notes document and its label.
+After that, at most three sentences on the evidence that decided both.
+Do not split the difference between labels.
 ```
 
 ## Synthesis rules
@@ -275,6 +328,19 @@ Never state as fact that an occupant or incumbent lacks a capability
 unless the notes cite a primary source saying so. If the notes only failed
 to find it, write "found nothing" for that capability and name what was
 not checked. This applies to the "does not cover" column and to the roast.
+
+Hold coverage to the same standard. Never state that an occupant covers a
+component unless the notes cite a source showing it doing so for this
+buyer. An occupant that could add it, or a platform that might absorb it,
+is written as a risk.
+
+Keep three questions apart: is the space occupied, is the need met, and
+can this particular team get in. The label answers the first two. The
+third belongs in "What would have to be true".
+
+If any thread's notes are marked DEPTH: LIMITED, set confidence to low,
+name the thread and what it could not reach, and say which label reads
+rested on that thread.
 ```
 
 ## Report format
@@ -291,6 +357,9 @@ slug: <kebab-case-name>
 date: <YYYY-MM-DD>
 label: <Open | Crowded | Saturated | Split>
 label_reads: [<read1>, <read2>, <read3>]
+wedge: <the best wedge the reads named, one line>
+wedge_reads: [<read1>, <read2>, <read3>]
+confidence: <normal | low: one-phrase reason>
 top_occupants: [<name1>, <name2>, <name3>]
 
 Set label to the read that appears at least twice, or to Split if none
@@ -312,15 +381,23 @@ falsified</span>. No inline styles, no scripts, no images. Escape &, < and
 > in text.
 
 1. The idea, as understood. One paragraph. The user checks this first.
-2. Who is already there. Named, with URLs, pricing where published, and how
-   close each is to the idea. Mark vendor claims as such.
+2. Who is already there. Open with a coverage map: a table with one row per
+   component, giving the occupant shown doing it for this buyer (or "none
+   found"), the evidence of use, and whether the need still shows as
+   unmet. Then the occupants, named, with URLs, pricing where published,
+   and how close each is to the idea. Mark vendor claims and absorber
+   risks as such.
 3. The graveyard. What failed and why.
 4. The economics. Who pays, how much, and whether the segment can pay.
 5. The commodity floor. What is already free or bundled.
-6. Landscape label. All three reads, with any disagreement shown.
+6. Landscape label. All three reads, then the best wedge each read named
+   and its label, with any disagreement shown. State the confidence and,
+   if low, why.
 7. What would have to be true. The specific conditions under which the idea
    survives, and for each, what evidence would settle it. Mark any
-   condition the research already falsified.
+   condition the research already falsified. Put conditions that apply
+   only to the team named in the idea (certifications, set-asides,
+   approvals, capital) under an h3 "For this team".
 8. The roast. Open with this line as its own paragraph inside <em>:
    "One-sided on purpose. This is the case against, at full volume, not
    the verdict." Then explain why
@@ -381,6 +458,7 @@ opens it as it is.
 
 ```
 At most 150 words: the landscape label and whether the three reads agreed,
-the two or three closest occupants, and the single most decisive finding.
+the best wedge and its label, the confidence if low, the two or three
+closest occupants, and the single most decisive finding.
 End with the single harshest line from the roast, quoted.
 ```

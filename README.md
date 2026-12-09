@@ -60,18 +60,43 @@ reliably finds competitors and nothing else.
    the only thing that could ever be sold.
 
 Every thread carries the same shared block: assume prior art exists and
-hunt for it; write "found nothing, which is not the same as absent" when
+hunt for it, and hunt just as hard for evidence that the need is still
+unmet; say which of the idea's components each occupant covers, for which
+buyer, with evidence of use; write "found nothing, which is not the same as absent" when
 coming up empty and list what was not checked; cite a URL for every claim;
 exclude listicles, "best tools" roundups, programmatic pricing sites, and
 market-sizing sellers; and label each finding as a vendor claim or
-independent evidence.
+independent evidence; and report how deep the research got, flagging a
+thread that ran out of searches.
 
 The first of those is the highest-value instruction in the skill. In a
 study of LLM data-analysis agents, switching the analyst's persona from
 the most skeptical to the most confirmation-seeking moved the share of
 analyses that supported the hypothesis by 34 to 66 percentage points
 across datasets [1]. That makes the framing a correctness issue, not a
-tone choice.
+tone choice. The study shows that persona steers the result, not that the
+skeptical one is right, which is why the block steers both ways.
+
+## Occupied is not solved
+
+A space can be full of vendors while audits show the problem persisting,
+and a big platform that could add a feature has not added it. Earlier
+versions let any one of a priced occupant, a bundling incumbent or a
+graveyard trigger Saturated, while Open needed all three conditions at
+once, so most checks landed on Saturated. Labels are now judged against
+the idea's core component, with these rules:
+
+- A component is covered only when a named occupant is shown doing it for
+  this buyer, with evidence of use. Could-absorb is a risk, not coverage.
+- Outcome evidence that the need persists counts against Saturated.
+- Barriers specific to one team (certifications, set-asides, approvals)
+  are conditions in the report, not occupancy.
+- A thread that ran out of searches cannot establish coverage by silence,
+  and the report marks its confidence low.
+
+Each read also names the best wedge (a segment, workflow step, buyer or
+channel) and labels it, so a Saturated category with an open slice shows
+as exactly that.
 
 ## Why the verdict is not a verdict
 
@@ -136,7 +161,8 @@ uses fonts already on your machine and loads nothing from other sites, so
 opening a report about a private idea contacts nobody.
 
 The first lines of each page carry a metadata comment (idea, title, slug,
-date, label, the three label reads, top occupants) so later runs can find
+date, label, the three label reads, best wedge and its reads, confidence,
+top occupants) so later runs can find
 a report without reading the body.
 
 `checks/` is git-ignored. The idea you are checking is usually private, and

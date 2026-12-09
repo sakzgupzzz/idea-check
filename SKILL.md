@@ -18,6 +18,18 @@ question first only if the ambiguity changes which market you would research
 (for example "AI for lawyers" could mean contract review or litigation
 discovery, and those have different incumbents and graveyards).
 
+Break the idea into three to six components: the jobs the product does
+for its buyer. Mark one as the core component, the job the idea exists to
+do. Add the restatement and the components together; they are what
+`{IDEA}` carries into every prompt. Labels are judged against the core
+component, so a category request ("an AI entertainment startup") gets
+components drawn from its sub-segments and a note that no wedge was named.
+
+Record the framing only if the user gave it: who is building, who buys,
+and through what channel. If they did not, write "framing not given" and
+do not assume a team size or sales motion. Framing shapes the conditions
+in the report, not the label.
+
 Pick the entity type: software product, hardware product, service, research
 direction, or content. This changes which sources matter. Software leans on
 package registries and GitHub; hardware leans on patents; services lean on
@@ -88,12 +100,15 @@ absent" and list what it did not check, to give a source URL for every
 claim, to exclude and name SEO-grade sources, and to separate vendor claims
 from independent evidence.
 
-Its first line is the highest-value line in this skill. In a study of LLM
-analysis agents, a confirmation-seeking persona and a skeptical one differed
-by 34 to 66 percentage points in how often they supported the hypothesis
-(arXiv:2602.18710). That makes the framing a correctness requirement, not a
-tone preference. A thread told to check
-whether a space is empty will report it empty.
+Its first paragraph is the highest-value text in this skill. In a study of
+LLM analysis agents, a confirmation-seeking persona and a skeptical one
+differed by 34 to 66 percentage points in how often they supported the
+hypothesis (arXiv:2602.18710). The study shows that persona steers the
+result; it does not show that the skeptical persona is the accurate one.
+So the block steers both ways at once: hunt for occupants, because a
+thread told to check whether a space is empty will report it empty, and
+hunt equally for evidence that the need is still unmet, because a thread
+told only to find occupants will report every space as full.
 
 The "found nothing" phrase exists because absence of evidence is weak here.
 Small competitors and dead companies are both poorly indexed. Listing what
@@ -121,6 +136,12 @@ differently, on purpose. Three copies of one prompt differ only by
 sampling noise; three phrasings test whether the label depends on how it
 was asked, which is the failure this step exists to expose. Use all three
 as written.
+
+Each read also names the best wedge the notes support (a segment,
+workflow step, buyer or channel) and labels it. The space label says how
+occupied the core is; the wedge label says whether a narrower entry
+exists. A Saturated space with a Crowded or Open wedge is a common and
+useful result, and the report must show it.
 
 Report all three labels and show any disagreement. Do not average, and do
 not pick a winner by majority in the prose; let the reader see the split.
@@ -198,8 +219,12 @@ State these in the report when they apply.
 - Pricing for enterprise tools is usually sales-gated and unavailable.
 - Volume of search results is not evidence of market size; much of it is
   vendors writing about each other.
-- The report says whether a space is occupied. It does not say whether this
-  user can win, which depends on information the research cannot see.
+- The report says whether a space is occupied and whether the need is
+  met. It does not say whether this user can win, which depends on
+  information the research cannot see. Occupied is not solved: a space
+  can be full of vendors while audits show the problem persisting.
+- When a thread runs out of searches, its silence proves nothing. The
+  report marks confidence low and names the thread.
 - Feature-level tools from platform vendors are named in the vendor's
   vocabulary and are missed by idea-keyword search. The absorber audit
   reduces this but does not remove it.
