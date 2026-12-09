@@ -50,11 +50,19 @@ THREADS = [
 ]
 READERS = ["Reader 1", "Reader 2", "Reader 3"]
 
+# The coverage threads run a second time, independently, and Reader 1's
+# prompt reads that second set. The three readers share one set of notes, so
+# without this a label that depends on which research run you got looks as
+# solid as one that does not.
+REPLICATED = ["prior-art", "incumbents"]
+REPLICATION_READER = "Reader 1"
+
 # Every heading in thread-prompts.md that must carry a fenced block.
 SECTIONS = [
     "Shared block",
     "Output instruction: skill",
     "Output instruction: API",
+    "Replication instruction",
     *(title for _, title in THREADS),
     "Label definitions",
     *READERS,
@@ -152,12 +160,28 @@ def fill(template: str, **values: str) -> str:
     return PLACEHOLDER.sub(lambda m: values[m.group(1)], template)
 
 
-def thread_prompt(blocks: dict[str, str], title: str, idea: str, entity_type: str) -> str:
-    return "\n\n".join([
+def thread_prompt(blocks: dict[str, str], title: str, idea: str, entity_type: str,
+                  replicate: bool = False) -> str:
+    parts = [
         fill(blocks[title], IDEA=idea, TYPE=entity_type),
         fill(blocks["Shared block"]),
-        fill(blocks["Output instruction: API"]),
-    ])
+    ]
+    if replicate:
+        parts.append(fill(blocks["Replication instruction"]))
+    parts.append(fill(blocks["Output instruction: API"]))
+    return "\n\n".join(parts)
+
+
+def replica_key(key: str) -> str:
+    return f"{key}-b"
+
+
+def replication_notes(notes: dict[str, str]) -> dict[str, str]:
+    """The notes the replication read sees: the second pass for the
+    replicated threads, the first pass for the rest. Keys stay the same, so
+    the reader's prompt differs from Reader 1's only in the research."""
+    return {key: notes.get(replica_key(key), body) if key in REPLICATED else body
+            for key, body in notes.items() if not key.endswith("-b")}
 
 
 def reader_prompt(blocks: dict[str, str], orders: dict[str, list[str]],
@@ -172,8 +196,9 @@ def reader_prompt(blocks: dict[str, str], orders: dict[str, list[str]],
 def synthesis_system(blocks: dict[str, str]) -> str:
     return "\n\n".join([
         "You are writing the final idea-check landscape report from four "
-        "research notes and three independent landscape reads, all given in "
-        "the user message.",
+        "research notes, two of them run a second time independently (the "
+        "threads ending in -b), and three independent landscape reads plus a "
+        "replication read, all given in the user message.",
         fill(blocks["Synthesis rules"]),
         "Output exactly this structure and nothing before it: the metadata "
         "block between two lines containing only ---, then the nine sections "
@@ -205,6 +230,16 @@ def parse_wedge(read: str) -> str:
             found = re.findall(rf"\b({'|'.join(LABELS)})\b", line, flags=re.I)
             return found[-1].capitalize() if found else "Unlabelled"
     return "Unlabelled"
+
+
+def replication_result(first: tuple[str, str], second: tuple[str, str]) -> str:
+    """Compare (space label, wedge label) from Reader 1 on the first research
+    pass with the same prompt on the second pass."""
+    if first == second:
+        return "agrees"
+    diffs = [f"{what} {a} vs {b}" for what, a, b in
+             zip(("space", "wedge"), first, second) if a != b]
+    return "differs: " + "; ".join(diffs)
 
 
 def limited_threads(notes: dict[str, str]) -> list[str]:
@@ -341,7 +376,8 @@ def scale_html(labels: list[str]) -> str:
 def render_report(template: str, fields: dict[str, str], sections: str, *,
                   slug: str, date: str, labels: list[str],
                   wedge_labels: list[str] | None = None,
-                  limited: list[str] | None = None) -> str:
+                  limited: list[str] | None = None,
+                  replication: str | None = None) -> str:
     """Fill report-template.html. The runner supplies slug, date, label and
     label_reads itself, so the lookup key never depends on the model
     copying them correctly."""
@@ -357,9 +393,8 @@ def render_report(template: str, fields: dict[str, str], sections: str, *,
         "label_reads": "[" + ", ".join(labels) + "]",
         "wedge": fields.get("wedge", ""),
         "wedge_reads": "[" + ", ".join(wedge_labels or []) + "]",
-        # A depth limit found by the runner outranks what the model wrote.
-        "confidence": ("low: search limit hit in " + ", ".join(limited)
-                       if limited else fields.get("confidence", "normal")),
+        "replication": replication or "not run",
+        "confidence": confidence(fields, limited, replication),
         "top_occupants": fields.get("top_occupants", "[]"),
     }
     # "--" would end the HTML comment the metadata sits in.
@@ -367,6 +402,20 @@ def render_report(template: str, fields: dict[str, str], sections: str, *,
     return fill(template, META=meta_text, TITLE=html.escape(title),
                 IDEA=html.escape(idea), DATE=date, LABEL=label,
                 SCALE=scale_html(labels), SECTIONS=sections)
+
+
+def confidence(fields: dict[str, str], limited: list[str] | None,
+               replication: str | None) -> str:
+    """A depth limit or a failed replication found by the runner outranks
+    what the model wrote."""
+    reasons = []
+    if limited:
+        reasons.append("search limit hit in " + ", ".join(limited))
+    if replication and replication.startswith("differs"):
+        reasons.append("research did not replicate")
+    if reasons:
+        return "low: " + "; ".join(reasons)
+    return fields.get("confidence", "normal")
 
 
 def read_front_matter(path: Path) -> dict[str, str]:
@@ -537,6 +586,9 @@ def main(argv: list[str] | None = None, client=None) -> int:
     ap.add_argument("--resume", type=Path, metavar="NOTES_DIR",
                     help="finish an interrupted run, reusing the notes and reads "
                          "already saved in its notes directory")
+    ap.add_argument("--no-replicate", action="store_true",
+                    help="skip the second, independent pass of the prior art and "
+                         "incumbents threads and the read that compares them")
     ap.add_argument("--dry-run", action="store_true",
                     help="print the prompts exactly as they would be sent, "
                          "then exit without calling the API")
@@ -558,6 +610,9 @@ def main(argv: list[str] | None = None, client=None) -> int:
         except (OSError, ValueError) as e:
             ap.error(f"cannot resume from {notes_dir}: {e}")
         idea, entity_type = run["idea"], run["type"]
+        # Runs saved before replication existed carry no flag; do not add
+        # work they never planned.
+        replicate = run.get("replicate", False)
         today, slug, name = run["date"], run["slug"], run["name"]
         out = notes_dir.parent.parent
     else:
@@ -568,6 +623,7 @@ def main(argv: list[str] | None = None, client=None) -> int:
         else:
             ap.error("give the idea as an argument or with --idea-file")
         entity_type = args.type
+        replicate = not args.no_replicate
         today = dt.date.today().isoformat()
         slug = slugify(idea)
         out = args.out
@@ -583,9 +639,17 @@ def main(argv: list[str] | None = None, client=None) -> int:
         for _, title in THREADS:
             print(f"===== {title} ({args.model}) =====\n"
                   f"{thread_prompt(blocks, title, idea, shown_type)}\n")
+        if replicate:
+            for key, title in THREADS:
+                if key in REPLICATED:
+                    print(f"===== {title}, replication ({args.model}) =====\n"
+                          f"{thread_prompt(blocks, title, idea, shown_type, True)}\n")
         for reader in READERS:
             print(f"===== {reader} ({reader_model}) =====\n"
                   f"{reader_prompt(blocks, orders, reader, idea, placeholder_notes)}\n")
+        if replicate:
+            print(f"===== replication read: {REPLICATION_READER}'s prompt on the "
+                  f"second pass of {', '.join(REPLICATED)} ({reader_model}) =====\n")
         print(f"===== synthesis system prompt ({args.model}) =====\n"
               f"{synthesis_system(blocks)}\n")
         print(f"report would be written to {report_path}")
@@ -618,46 +682,68 @@ def main(argv: list[str] | None = None, client=None) -> int:
         notes_dir.mkdir(parents=True, exist_ok=True)
         (notes_dir / "run.json").write_text(json.dumps({
             "idea": idea, "type": entity_type, "date": today,
-            "slug": slug, "name": name,
+            "slug": slug, "name": name, "replicate": replicate,
         }, indent=2), encoding="utf-8")
 
-        # Stage 1: four research threads in parallel.
-        log(f"[1/3] running four research threads on {args.model} ...")
+        # Stage 1: four research threads, plus the replication of two of
+        # them, in parallel.
+        jobs_desc = "four research threads" + (
+            f" and a second pass of {', '.join(REPLICATED)}" if replicate else "")
+        log(f"[1/3] running {jobs_desc} on {args.model} ...")
 
-        def research(key: str, title: str) -> str:
+        def research(key: str, title: str, second: bool = False) -> str:
+            name_ = replica_key(key) if second else key
             def produce() -> str:
                 text = run_turns(
-                    client, what=key, model=args.model, effort="high", system=None,
-                    user_content=thread_prompt(blocks, title, idea, entity_type),
+                    client, what=name_, model=args.model, effort="high", system=None,
+                    user_content=thread_prompt(blocks, title, idea, entity_type, second),
                     tools=RESEARCH_TOOLS, max_tokens=args.max_tokens,
                 )
-                log(f"      {key}: {len(text.split())} words")
+                log(f"      {name_}: {len(text.split())} words")
                 return text
-            return cached(notes_dir / f"{key}.md", produce, resume)
+            return cached(notes_dir / f"{name_}.md", produce, resume)
 
-        notes = run_all({key: (lambda k=key, t=title: research(k, t))
-                         for key, title in THREADS})
+        jobs = {key: (lambda k=key, t=title: research(k, t)) for key, title in THREADS}
+        if replicate:
+            jobs.update({replica_key(key): (lambda k=key, t=title: research(k, t, True))
+                         for key, title in THREADS if key in REPLICATED})
+        notes = run_all(jobs)
+        first_notes = {key: notes[key] for key, _ in THREADS}
 
         # Stage 2: three independent reads. Each sees only the notes and its
         # own prompt; none sees another read or any draft of the synthesis.
         log(f"[2/3] three independent landscape reads on {reader_model} ...")
 
-        def read_once(reader: str) -> str:
+        def read_once(reader: str, cache_name: str, seen: dict[str, str]) -> str:
             def produce() -> str:
                 return run_turns(
-                    client, what=reader, model=reader_model, effort="low", system=None,
-                    user_content=reader_prompt(blocks, orders, reader, idea, notes),
+                    client, what=cache_name, model=reader_model, effort="low",
+                    system=None,
+                    user_content=reader_prompt(blocks, orders, reader, idea, seen),
                     max_tokens=READER_MAX_TOKENS,
                     truncation_hint="raise READER_MAX_TOKENS in idea_check.py",
                 ).strip()
-            return cached(notes_dir / f"{slugify(reader)}.md", produce, resume)
+            return cached(notes_dir / f"{slugify(cache_name)}.md", produce, resume)
 
-        reads_by_reader = run_all({r: (lambda r=r: read_once(r)) for r in READERS})
+        read_jobs = {r: (lambda r=r: read_once(r, r, first_notes)) for r in READERS}
+        rep_name = f"{REPLICATION_READER} replication"
+        if replicate:
+            read_jobs[rep_name] = lambda: read_once(
+                REPLICATION_READER, rep_name, replication_notes(notes))
+        reads_by_reader = run_all(read_jobs)
         reads = [reads_by_reader[r] for r in READERS]
         labels = [parse_label(r) for r in reads]
         wedge_labels = [parse_wedge(r) for r in reads]
         limited = limited_threads(notes)
         log(f"      reads: {labels}; best wedge reads: {wedge_labels}")
+        replication = None
+        if replicate:
+            rep_read = reads_by_reader[rep_name]
+            i = READERS.index(REPLICATION_READER)
+            replication = replication_result(
+                (labels[i], wedge_labels[i]),
+                (parse_label(rep_read), parse_wedge(rep_read)))
+            log(f"      replication: {replication}")
         if limited:
             log(f"      warning: search limit hit in {', '.join(limited)}; "
                 "the report is marked low confidence")
@@ -668,11 +754,14 @@ def main(argv: list[str] | None = None, client=None) -> int:
         # Stage 3: one synthesis. No critic pass.
         log(f"[3/3] synthesis on {args.model} ...")
         notes_bundle = "\n\n".join(
-            f'<notes thread="{key}">\n{notes[key]}\n</notes>' for key, _ in THREADS
+            f'<notes thread="{key}">\n{body}\n</notes>' for key, body in notes.items()
         )
         reads_block = "\n\n".join(
             f'<read n="{i + 1}">\n{r}\n</read>' for i, r in enumerate(reads)
         )
+        if replicate:
+            reads_block += (f'\n\n<read n="replication" of="{REPLICATION_READER}" '
+                            f'result="{replication}">\n{reads_by_reader[rep_name]}\n</read>')
         synthesis = run_turns(
             client, what="synthesis", model=args.model, effort="high",
             system=synthesis_system(blocks),
@@ -697,7 +786,8 @@ def main(argv: list[str] | None = None, client=None) -> int:
     try:
         report = render_report(template, fields, sections,
                                slug=slug, date=today, labels=labels,
-                               wedge_labels=wedge_labels, limited=limited)
+                               wedge_labels=wedge_labels, limited=limited,
+                               replication=replication)
     except PromptError as e:
         log(f"error: {TEMPLATE_FILE.name}: {e}")
         return 2

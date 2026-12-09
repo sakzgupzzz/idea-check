@@ -167,6 +167,25 @@ class Labels(unittest.TestCase):
         self.assertEqual(ic.parse_wedge("**Best wedge:** none, Saturated"), "Saturated")
         self.assertEqual(ic.parse_wedge("Saturated\nNo wedge line."), "Unlabelled")
 
+    def test_replication_result_names_what_changed(self):
+        self.assertEqual(ic.replication_result(("Crowded", "Open"), ("Crowded", "Open")),
+                         "agrees")
+        self.assertEqual(ic.replication_result(("Crowded", "Open"), ("Saturated", "Open")),
+                         "differs: space Crowded vs Saturated")
+
+    def test_replication_notes_swap_only_the_replicated_threads(self):
+        notes = {"prior-art": "a1", "incumbents": "b1", "graveyard-economics": "c",
+                 "commodity-floor": "d", "prior-art-b": "a2", "incumbents-b": "b2"}
+        self.assertEqual(ic.replication_notes(notes),
+                         {"prior-art": "a2", "incumbents": "b2",
+                          "graveyard-economics": "c", "commodity-floor": "d"})
+
+    def test_confidence_combines_the_runners_reasons(self):
+        self.assertEqual(ic.confidence({"confidence": "normal"}, ["incumbents"],
+                                       "differs: space Open vs Crowded"),
+                         "low: search limit hit in incumbents; research did not replicate")
+        self.assertEqual(ic.confidence({}, [], "agrees"), "normal")
+
     def test_limited_threads_reads_only_the_opening(self):
         notes = {"a": "DEPTH: LIMITED\n# Findings", "b": "# Findings\n" + "x" * 700
                  + "quoted: DEPTH: LIMITED"}
@@ -289,7 +308,8 @@ class DryRun(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIsNone(PLACEHOLDER.search(result.stdout))
-        for needle in ("Thread 4: commodity floor", "Reader 3", "synthesis system prompt"):
+        for needle in ("Thread 4: commodity floor", "Reader 3", "synthesis system prompt",
+                       "Thread 1: prior art, replication", "independent second pass"):
             self.assertIn(needle, result.stdout)
 
 
@@ -326,8 +346,9 @@ class FakeClient:
         "=== SUMMARY ===\nSaturated, all three reads agreed."
     )
 
-    def __init__(self, fail=(), pause=()):
+    def __init__(self, fail=(), pause=(), replication_read="Saturated\nBecause of X."):
         self.fail, self.pause = set(fail), set(pause)
+        self.replication_read = replication_read
         self.calls, self.requests = [], []
         self.lock = threading.Lock()
         self.beta = SimpleNamespace(messages=SimpleNamespace(stream=self._stream))
@@ -337,8 +358,13 @@ class FakeClient:
             return "synthesis"
         text = kw["messages"][0]["content"]
         if kw.get("tools"):
-            return next(k for k, opener in self.OPENERS.items() if text.startswith(opener))
-        return "reader" if "<notes thread=" in text else "type"
+            key = next(k for k, opener in self.OPENERS.items() if text.startswith(opener))
+            return f"{key}-b" if "independent second pass" in text else key
+        if "<notes thread=" not in text:
+            return "type"
+        # The replication read sees the second-pass notes, which this fake
+        # writes as "Notes for prior-art-b."
+        return "replication-reader" if "Notes for prior-art-b." in text else "reader"
 
     def _stream(self, **kw):
         kind = self._kind(kw)
@@ -352,6 +378,7 @@ class FakeClient:
             return _Stream(SimpleNamespace(stop_reason="pause_turn", stop_details=None,
                                            content=[SimpleNamespace(type="text", text="partial")]))
         text = {"synthesis": self.SYNTHESIS, "reader": "Saturated\nBecause of X.",
+                "replication-reader": self.replication_read,
                 "type": "service"}.get(kind, f"## Findings\n\nNotes for {kind}.")
         return _Stream(SimpleNamespace(stop_reason="end_turn", stop_details=None,
                                        content=[SimpleNamespace(type="text", text=text)]))
@@ -383,14 +410,26 @@ class WholeRun(unittest.TestCase):
 
             notes = out / "notes" / report.stem
             self.assertEqual(sorted(p.name for p in notes.iterdir()),
-                             ["commodity-floor.md", "graveyard-economics.md", "incumbents.md",
-                              "prior-art.md", "reader-1.md", "reader-2.md", "reader-3.md",
-                              "run.json"])
+                             ["commodity-floor.md", "graveyard-economics.md",
+                              "incumbents-b.md", "incumbents.md",
+                              "prior-art-b.md", "prior-art.md",
+                              "reader-1-replication.md", "reader-1.md", "reader-2.md",
+                              "reader-3.md", "run.json"])
+            self.assertEqual(meta["replication"], "agrees")
+            self.assertEqual(meta["confidence"], "normal")
             self.assertEqual(json.loads((notes / "run.json").read_text())["type"], "service")
 
-            # One request per step, plus one resume of the paused thread.
+            # One request per step, plus one resume of the paused thread:
+            # type, four threads, two replicated threads, the resume, three
+            # reads, the replication read, synthesis.
             self.assertEqual(client.calls.count("incumbents"), 2)
-            self.assertEqual(len(client.calls), 1 + 4 + 1 + 3 + 1)
+            self.assertEqual(client.calls.count("incumbents-b"), 1)
+            self.assertEqual(len(client.calls), 1 + 4 + 2 + 1 + 3 + 1 + 1)
+            # The replication read is Reader 1's prompt on the second pass.
+            rep = next(r for r in client.requests
+                       if "Notes for prior-art-b." in r["messages"][0]["content"])
+            self.assertIn("Notes for graveyard-economics.", rep["messages"][0]["content"])
+            self.assertNotIn("Notes for prior-art.", rep["messages"][0]["content"])
             resumed = [r for r in client.requests if len(r["messages"]) == 2]
             self.assertEqual(len(resumed), 1)
             self.assertEqual(resumed[0]["messages"][1]["role"], "assistant")
@@ -408,14 +447,45 @@ class WholeRun(unittest.TestCase):
             self.assertEqual(list(out.glob("*.html")), [])
             (notes,) = (out / "notes").iterdir()
             self.assertEqual(sorted(p.stem for p in notes.glob("*.md")),
-                             ["commodity-floor", "graveyard-economics", "incumbents"])
+                             ["commodity-floor", "graveyard-economics", "incumbents",
+                              "incumbents-b", "prior-art-b"])
 
             client = FakeClient()
             code, _, stderr = self.run_main(["--resume", str(notes)], client)
             self.assertEqual(code, 0, stderr)
             self.assertEqual(sorted(client.calls),
-                             ["prior-art", "reader", "reader", "reader", "synthesis"])
+                             ["prior-art", "reader", "reader", "reader",
+                              "replication-reader", "synthesis"])
             self.assertEqual([p.stem for p in out.glob("*.html")], [notes.name])
+
+    def test_a_replication_that_disagrees_lowers_confidence(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            client = FakeClient(replication_read="Crowded\nBest wedge: clinics, Open")
+            code, _, stderr = self.run_main([IDEA, "--out", d, "--type", "service"], client)
+            self.assertEqual(code, 0, stderr)
+            (report,) = out.glob("*.html")
+            meta = ic.read_front_matter(report)
+            self.assertEqual(meta["label"], "Saturated")   # the three reads still decide
+            self.assertEqual(meta["replication"],
+                             "differs: space Saturated vs Crowded; wedge Unlabelled vs Open")
+            self.assertEqual(meta["confidence"], "low: research did not replicate")
+            synthesis = next(r for r in client.requests if r.get("system"))
+            content = synthesis["messages"][0]["content"]
+            self.assertIn('<notes thread="prior-art-b">', content)
+            self.assertIn('<read n="replication"', content)
+
+    def test_no_replicate_runs_only_the_four_threads_and_three_reads(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            client = FakeClient()
+            code, _, stderr = self.run_main(
+                [IDEA, "--out", d, "--type", "service", "--no-replicate"], client)
+            self.assertEqual(code, 0, stderr)
+            self.assertEqual(len(client.calls), 4 + 3 + 1)
+            self.assertNotIn("replication-reader", client.calls)
+            (report,) = out.glob("*.html")
+            self.assertEqual(ic.read_front_matter(report)["replication"], "not run")
 
     def test_a_related_earlier_check_stops_the_run_unless_fresh(self):
         with tempfile.TemporaryDirectory() as d:

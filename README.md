@@ -17,13 +17,14 @@ That installs it for every project; clone into `.claude/skills/idea-check`
 inside a project to install it for that project only. Then ask Claude
 something like "does this already exist: a tool that ..." or "is anyone
 doing X" or "run a prior-art check on this idea". The skill restates the
-idea, launches four research subagents in parallel, then synthesizes a
-report under 1,500 words, roast included.
+idea, launches four research subagents in parallel (two of them run
+twice, independently), then synthesizes a report under 1,500 words, roast
+included.
 
 **Via the Claude API.** The `api/` folder has a standalone Python runner
-that does the same four threads, three reads and synthesis through the
-Messages API with server-side web search, for people who do not use Claude
-Code:
+that does the same threads, three reads, a replication read and synthesis
+through the Messages API with server-side web search, for people who do
+not use Claude Code:
 
 ```
 pip install -r api/requirements.txt
@@ -97,6 +98,19 @@ the idea's core component, with these rules:
 Each read also names the best wedge (a segment, workflow step, buyer or
 channel) and labels it, so a Saturated category with an open slice shows
 as exactly that.
+
+## Research variation
+
+The three reads share one set of research notes, so their agreement says
+the label does not hinge on phrasing, not that a second round of research
+would find the same landscape. In testing, the same idea came back
+Saturated from one research run and Crowded from another. So the prior
+art and incumbents threads, which decide coverage, run twice in parallel
+and independently, and Reader 1's prompt is run again on the second set.
+If that replication read's label or best-wedge label differs from Reader
+1's, the report says so and marks confidence low. This costs two extra
+threads and one extra read; `--no-replicate` in the API runner, or asking
+for a quick check in Claude Code, skips it.
 
 ## Why the verdict is not a verdict
 
