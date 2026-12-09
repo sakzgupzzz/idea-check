@@ -51,9 +51,10 @@ four long subagent replies.
 ## The four threads
 
 Launch all four as parallel subagents in a single message, using the Agent
-tool with the general-purpose type. Each thread needs web search and fetch.
-The decomposition is fixed. Do not substitute your own, merge threads, or
-add a fifth.
+tool with the general-purpose type, together with the two replication
+threads below. Each thread needs web search and fetch. The decomposition
+is fixed. Do not substitute your own, merge threads, or add a fifth kind
+of thread.
 
 Every prompt this skill sends is in `references/thread-prompts.md`. Read
 that file now and use its fenced blocks as written. A research prompt is
@@ -89,6 +90,19 @@ How much of this is already free or bundled: frontier model capabilities,
 open source, features inside subscriptions the user already has. If a
 competent model with web search does 80 percent of it for free, say so and
 name the remaining delta, because the delta is the only thing sellable.
+
+### Replication pass
+
+Run threads 1 and 2 a second time, independently, in the same message as
+the four: the same prompts plus the "Replication instruction" block from
+`references/thread-prompts.md`, writing `prior-art-b` and `incumbents-b`.
+These two threads decide coverage, which the label turns on. The three
+readers below all read one set of notes, so their agreement shows the
+label does not hinge on phrasing, but says nothing about whether a second
+round of research would have found the same landscape. The replication
+read answers that. It adds two threads and one read, about half again the
+research cost. Skip it only when the user asks for a quick check, and
+then write `replication: not run` and say so in the report.
 
 ## Mandatory subagent instructions
 
@@ -142,6 +156,11 @@ workflow step, buyer or channel) and labels it. The space label says how
 occupied the core is; the wedge label says whether a narrower entry
 exists. A Saturated space with a Crowded or Open wedge is a common and
 useful result, and the report must show it.
+
+Then run the replication read described in "Replication read" in
+`references/thread-prompts.md`: Reader 1's template once more, on the
+replication notes. If its space or wedge label differs from Reader 1's,
+the label depended on which research pass was used; mark confidence low.
 
 Report all three labels and show any disagreement. Do not average, and do
 not pick a winner by majority in the prose; let the reader see the split.
@@ -225,6 +244,9 @@ State these in the report when they apply.
   can be full of vendors while audits show the problem persisting.
 - When a thread runs out of searches, its silence proves nothing. The
   report marks confidence low and names the thread.
+- One replication pass catches a label that flips between research runs.
+  Agreement between two passes is not proof of stability, and a
+  difference can come from reader noise as well as from the research.
 - Feature-level tools from platform vendors are named in the vendor's
   vocabulary and are missed by idea-keyword search. The absorber audit
   reduces this but does not remove it.

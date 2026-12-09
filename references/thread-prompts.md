@@ -21,8 +21,11 @@ Placeholders, substituted before a prompt is sent:
 
 A research prompt is three blocks joined by blank lines: the thread
 template, then the shared block, then one output instruction (the skill
-one in Claude Code, the API one in the runner). Launch the four research
-threads in parallel in one message. Do not omit or trim the shared block.
+one in Claude Code, the API one in the runner). A replication prompt adds
+the "Replication instruction" block between the shared block and the
+output instruction. Launch the four research threads and the two
+replication threads in parallel in one message. Do not omit or trim the
+shared block.
 
 ## Shared block
 
@@ -81,6 +84,22 @@ section. Then reply with a summary under 200 words.
 Reply with your full findings in markdown, with a "Findings", "Found
 nothing" (if any), "Discarded sources", and "Not checked" section. Do not
 shorten them into a summary; your reply is the only record of this research.
+```
+
+## Replication instruction
+
+Used for the second, independent pass of Thread 1 (prior art) and Thread
+2 (adjacent incumbents), with filenames `prior-art-b` and `incumbents-b`.
+Those two threads decide coverage, which the label now turns on, so they
+are the ones run twice.
+
+```
+This is an independent second pass on the same brief. Another researcher
+is covering it at the same time and you will not see their notes. Choose
+your own search phrasings, starting with the words a buyer would use, and
+follow your own leads. Do not try to be thorough by repeating the most
+obvious first search; the point of this pass is to find out what a
+different route through the evidence turns up.
 ```
 
 ## Thread 1: prior art
@@ -304,6 +323,15 @@ After that, at most three sentences on the evidence that decided both.
 Do not split the difference between labels.
 ```
 
+## Replication read
+
+After the three readers, run Reader 1's template once more, with the same
+notes order, but with `prior-art-b` and `incumbents-b` in place of
+`prior-art` and `incumbents`. Compare its label and best-wedge label with
+Reader 1's. Same prompt, different research: a difference means the label
+depends on which research pass you happened to get, which the three
+readers cannot show because they share one set of notes.
+
 ## Synthesis rules
 
 ```
@@ -341,6 +369,12 @@ third belongs in "What would have to be true".
 If any thread's notes are marked DEPTH: LIMITED, set confidence to low,
 name the thread and what it could not reach, and say which label reads
 rested on that thread.
+
+Use both research passes. Where the replication pass found an occupant,
+a gap or need evidence the first pass missed, include it. If the
+replication read's label or best-wedge label differs from Reader 1's, set
+confidence to low and say which components' coverage changed between the
+two passes.
 ```
 
 ## Report format
@@ -359,6 +393,7 @@ label: <Open | Crowded | Saturated | Split>
 label_reads: [<read1>, <read2>, <read3>]
 wedge: <the best wedge the reads named, one line>
 wedge_reads: [<read1>, <read2>, <read3>]
+replication: <agrees | differs: one phrase | not run>
 confidence: <normal | low: one-phrase reason>
 top_occupants: [<name1>, <name2>, <name3>]
 
@@ -391,8 +426,9 @@ falsified</span>. No inline styles, no scripts, no images. Escape &, < and
 4. The economics. Who pays, how much, and whether the segment can pay.
 5. The commodity floor. What is already free or bundled.
 6. Landscape label. All three reads, then the best wedge each read named
-   and its label, with any disagreement shown. State the confidence and,
-   if low, why.
+   and its label, with any disagreement shown. Then the replication read
+   beside Reader 1, and whether they agree. State the confidence and, if
+   low, why.
 7. What would have to be true. The specific conditions under which the idea
    survives, and for each, what evidence would settle it. Mark any
    condition the research already falsified. Put conditions that apply

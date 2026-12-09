@@ -25,6 +25,7 @@ python idea_check.py --idea-file idea.txt --type "hardware product"
 python idea_check.py "..." --reader-model claude-sonnet-5-5   # cheaper reads
 python idea_check.py "..." --dry-run                           # print prompts, no API calls
 python idea_check.py "..." --fresh                             # run despite a related earlier check
+python idea_check.py "..." --no-replicate                      # skip the second research pass
 python idea_check.py --resume ../checks/notes/<run>            # finish an interrupted run
 ```
 
@@ -43,11 +44,19 @@ short extra request before the research starts.
    request with `web_search_20260209` and `web_fetch_20260209` enabled and
    the mandatory shared block appended. Server-side tool loops that hit
    their iteration cap (`pause_turn`) are resumed automatically, up to ten
-   times per request.
+   times per request. Unless `--no-replicate` is given, the prior art and
+   incumbents threads also run a second time at the same moment, with the
+   "Replication instruction" block added, writing `prior-art-b.md` and
+   `incumbents-b.md`.
 3. Sends the four notes to three independent readers in parallel. Each
    reader sees only the notes and the label definitions, never another
    reader's answer or a draft of the report. The three readers get
-   differently worded prompts and the notes in a different order.
+   differently worded prompts and the notes in a different order. A fourth
+   request, the replication read, sends Reader 1's prompt with the second
+   pass of the two replicated threads in place of the first. The runner
+   compares its space and best-wedge labels with Reader 1's and writes
+   `replication: agrees` or `replication: differs: ...` to the metadata;
+   a difference sets `confidence` to low.
 4. Runs one synthesis pass that writes the nine report sections as HTML,
    then prints a summary of at most 150 words. There is no critic or
    debate pass, by design (see the top-level README). The runner drops the
@@ -85,8 +94,9 @@ Defaults to `claude-opus-5-5` for every stage, with `effort: high` on the
 research threads and synthesis and `effort: low` on the readers. Server-side
 refusal fallbacks are enabled (`fallbacks: "default"`) so a safety decline
 on one stage is re-run on the fallback model inside the same call. A full
-run makes eight requests (nine when the type is inferred), four of them
-long and search-heavy; expect it to
+run makes eleven requests (twelve when the type is inferred), six of them
+long and search-heavy; `--no-replicate` brings that down to eight, four of
+them long; expect it to
 take several minutes and to cost a few dollars at Opus rates. Pass
 `--reader-model claude-sonnet-5-5` to make the three reads cheaper.
 
@@ -94,7 +104,8 @@ take several minutes and to cost a few dollars at Opus rates. Pass
 
 `python -m unittest discover -s tests` from the repo root. The tests are
 offline: they run the whole flow (type inference, four threads, a paused
-turn, three reads, synthesis, a failed thread and `--resume`, the
+turn, the replication pass and read, three reads, synthesis, a failed
+thread and `--resume`, the
 related-check stop) against a fake client, so they need neither the SDK
 nor a key. They do not prove the live API accepts the requests; the
 request parameters were checked against `anthropic` 1.1.0, the version
