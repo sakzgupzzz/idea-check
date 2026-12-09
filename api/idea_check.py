@@ -197,6 +197,23 @@ def parse_label(read: str) -> str:
     return found[0] if len(found) == 1 else "Unlabelled"
 
 
+def parse_wedge(read: str) -> str:
+    """The label on the read's "Best wedge:" line. The wedge line names a
+    slice and then labels it, so the last label word on the line wins."""
+    for line in read.splitlines():
+        if re.match(r"^\W*best wedge\W*:", line.strip(), flags=re.I):
+            found = re.findall(rf"\b({'|'.join(LABELS)})\b", line, flags=re.I)
+            return found[-1].capitalize() if found else "Unlabelled"
+    return "Unlabelled"
+
+
+def limited_threads(notes: dict[str, str]) -> list[str]:
+    """Threads whose notes say a search or fetch limit stopped them early.
+    The shared block asks for the marker on the first line of findings, so
+    only the opening of each note is read, not text quoted further down."""
+    return [key for key, body in notes.items() if "DEPTH: LIMITED" in body[:600]]
+
+
 def overall_label(labels: list[str]) -> str:
     """The label at least two reads agree on, else Split."""
     counts = Counter(l for l in labels if l in LABELS)
@@ -322,7 +339,9 @@ def scale_html(labels: list[str]) -> str:
 
 
 def render_report(template: str, fields: dict[str, str], sections: str, *,
-                  slug: str, date: str, labels: list[str]) -> str:
+                  slug: str, date: str, labels: list[str],
+                  wedge_labels: list[str] | None = None,
+                  limited: list[str] | None = None) -> str:
     """Fill report-template.html. The runner supplies slug, date, label and
     label_reads itself, so the lookup key never depends on the model
     copying them correctly."""
@@ -336,6 +355,11 @@ def render_report(template: str, fields: dict[str, str], sections: str, *,
         "date": date,
         "label": label,
         "label_reads": "[" + ", ".join(labels) + "]",
+        "wedge": fields.get("wedge", ""),
+        "wedge_reads": "[" + ", ".join(wedge_labels or []) + "]",
+        # A depth limit found by the runner outranks what the model wrote.
+        "confidence": ("low: search limit hit in " + ", ".join(limited)
+                       if limited else fields.get("confidence", "normal")),
         "top_occupants": fields.get("top_occupants", "[]"),
     }
     # "--" would end the HTML comment the metadata sits in.
@@ -631,7 +655,12 @@ def main(argv: list[str] | None = None, client=None) -> int:
         reads_by_reader = run_all({r: (lambda r=r: read_once(r)) for r in READERS})
         reads = [reads_by_reader[r] for r in READERS]
         labels = [parse_label(r) for r in reads]
-        log(f"      reads: {labels}")
+        wedge_labels = [parse_wedge(r) for r in reads]
+        limited = limited_threads(notes)
+        log(f"      reads: {labels}; best wedge reads: {wedge_labels}")
+        if limited:
+            log(f"      warning: search limit hit in {', '.join(limited)}; "
+                "the report is marked low confidence")
         if "Unlabelled" in labels:
             log("      warning: a read did not open with a label; see the "
                 f"reader-*.md files in {notes_dir}")
@@ -667,7 +696,8 @@ def main(argv: list[str] | None = None, client=None) -> int:
     fields, sections, summary = parse_synthesis(synthesis)
     try:
         report = render_report(template, fields, sections,
-                               slug=slug, date=today, labels=labels)
+                               slug=slug, date=today, labels=labels,
+                               wedge_labels=wedge_labels, limited=limited)
     except PromptError as e:
         log(f"error: {TEMPLATE_FILE.name}: {e}")
         return 2
