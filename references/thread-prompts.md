@@ -121,6 +121,11 @@ For each occupant found, state how close it is to the idea on a rough scale
 cover. The gaps in existing products are more useful than the list of
 products.
 
+Also name the buyer segment each occupant sells to: who signs, what size of
+organization, which field. Give the evidence for it (a pricing tier, a
+named customer, a case study). If the segment is not on record, write
+"segment not established".
+
 Then, for each component of the idea, give the evidence on whether the
 need behind it is still unmet for the target buyer: audit findings,
 outcome or quality data, open solicitations, documented workarounds.
@@ -190,6 +195,21 @@ can that segment pay at all. Find real contract values, published pricing,
 or disclosed revenue, not market-sizing reports. Assess whether the segment
 that wants this is the same segment that can afford it; these are often
 different, and that gap kills products.
+
+Part three, the market size. Size it bottom-up, by buyer segment. Split the
+buyers into three to six segments that do not overlap. For each, find a
+count of buyers from a primary source (a census or labor statistic, a
+registry, a regulator's list, an industry association count, a filing) and
+multiply it by what that segment actually pays per year, taken from part
+two. Give each segment as a low to high range with the arithmetic shown,
+and say which input is the weakest. If a primary source gives a growth rate
+for the buyer count or the spend, state it with its source; do not forecast
+otherwise. Do not cite a syndicated market-sizing report for the size. If a
+vendor or investor has published a market-size figure, you may record it
+next to your own number, labelled as a vendor claim. Where you cannot find
+a buyer count or a price, write "not sizable from public data" and say
+which input is missing. A range with a named weak input is the goal; a
+single confident number is a failure.
 
 The question is whether this is a viable business, not whether it is
 technically possible.
@@ -349,6 +369,15 @@ disagreement visible. Do not average, and do not pick a winner.
 
 Do not add a critic, red-team or debate pass.
 
+Build the market section from the notes only. Take segments, buyer counts,
+prices and ranges from the graveyard and economics notes, and each
+occupant's segment from the prior art notes. Place every occupant named in
+section 2 in at least one segment row; an occupant the notes could not
+place goes in a row called "segment not established". Give a total only
+when the segments do not overlap, and say so. Do not invent a buyer count,
+a price or a growth rate the notes do not carry; write "not sizable from
+public data" and name the missing input.
+
 Mark vendor claims as such. Keep "found nothing, which is not the same as
 absent" wherever a thread said it, with what was not checked.
 
@@ -380,7 +409,7 @@ two passes.
 ## Report format
 
 ```
-The report has two parts: a metadata block, and nine sections of HTML.
+The report has two parts: a metadata block, and ten sections of HTML.
 
 The metadata block is one field per line. Later runs match against it
 without reading the body:
@@ -396,16 +425,17 @@ wedge_reads: [<read1>, <read2>, <read3>]
 replication: <agrees | differs: one phrase | not run>
 confidence: <normal | low: one-phrase reason>
 top_occupants: [<name1>, <name2>, <name3>]
+market_size: <low to high with currency, per year, or "not sizable">
 
 Set label to the read that appears at least twice, or to Split if none
 does. The metadata is a lookup key; the body is where any disagreement is
 shown.
 
-Then nine sections, in this order. Write each as a <section> element with
+Then ten sections, in this order. Write each as a <section> element with
 the id given here and an <h2> holding the heading. Do not write an <h1>,
 a page header or any CSS; the page template supplies those. The ids, in
-order: idea, occupants, graveyard, economics, floor, label, conditions,
-roast, sources.
+order: idea, occupants, graveyard, economics, market, floor, label,
+conditions, roast, sources.
 
 Inside a section use only p, ul, ol, li, h3, strong, em, code, a,
 blockquote and table. Wrap every table in <div class="scroll">. Write every URL as an
@@ -424,17 +454,26 @@ falsified</span>. No inline styles, no scripts, no images. Escape &, < and
    risks as such.
 3. The graveyard. What failed and why.
 4. The economics. Who pays, how much, and whether the segment can pay.
-5. The commodity floor. What is already free or bundled.
-6. Landscape label. All three reads, then the best wedge each read named
+5. The market, sized and mapped. One table, one row per buyer segment: the
+   segment, the buyer count with its source, what that segment pays per
+   year, the resulting low to high range, and the occupants from section 2
+   that sell into it. Include a row for any segment no occupant addresses,
+   and a row called "segment not established" for occupants the notes could
+   not place. Under the table, one short paragraph: the total range if the
+   segments do not overlap, the weakest input, any growth rate a primary
+   source gives, and any vendor market-size figure, tagged as a vendor
+   claim, beside your own number.
+6. The commodity floor. What is already free or bundled.
+7. Landscape label. All three reads, then the best wedge each read named
    and its label, with any disagreement shown. Then the replication read
    beside Reader 1, and whether they agree. State the confidence and, if
    low, why.
-7. What would have to be true. The specific conditions under which the idea
+8. What would have to be true. The specific conditions under which the idea
    survives, and for each, what evidence would settle it. Mark any
    condition the research already falsified. Put conditions that apply
    only to the team named in the idea (certifications, set-asides,
    approvals, capital) under an h3 "For this team".
-8. The roast. Open with this line as its own paragraph inside <em>:
+9. The roast. Open with this line as its own paragraph inside <em>:
    "One-sided on purpose. This is the case against, at full volume, not
    the verdict." Then explain why
    this idea is fucking stupid, in at most 300 words. Be goddamn critical.
@@ -451,10 +490,10 @@ falsified</span>. No inline styles, no scripts, no images. Escape &, < and
    insult beats a generic one. Roast the idea, never the person who had
    it. If the landscape reads came back Open, roast it anyway with whatever
    the graveyard, economics and commodity floor turned up.
-9. Sources, and sources discarded. Every cited URL, then the discarded
+10. Sources, and sources discarded. Every cited URL, then the discarded
    sources from all four threads with a one-phrase reason each.
 
-Keep the nine sections under 1,500 words of text. Prose by default; a
+Keep the ten sections under 1,800 words of text. Prose by default; a
 table only where comparison is genuinely needed (for example several
 occupants with pricing). No em dashes anywhere.
 ```
@@ -478,7 +517,7 @@ own. The API runner fills the same slots in code.
   Saturated, in the shape shown below. Put one `<i>` per read inside the
   `marks` of the stop that read chose, numbered by reader (1, 2, 3), and
   add the class `chosen` to every stop that has at least one mark.
-- `{SECTIONS}`: the nine sections.
+- `{SECTIONS}`: the ten sections.
 
 ```
       <li class="stop stop-open"><span class="marks"></span><span class="bar"></span><span class="stop-name">Open</span></li>
@@ -493,8 +532,10 @@ opens it as it is.
 ## Conversation summary
 
 ```
-At most 150 words: the landscape label and whether the three reads agreed,
+At most 180 words: the landscape label and whether the three reads agreed,
 the best wedge and its label, the confidence if low, the two or three
-closest occupants, and the single most decisive finding.
+closest occupants, the market size range with its weakest input, the
+segment no occupant addresses if there is one, and the single most
+decisive finding.
 End with the single harshest line from the roast, quoted.
 ```

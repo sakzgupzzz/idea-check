@@ -67,7 +67,9 @@ the prompts.
 Who already ships this. Commercial products with pricing where published,
 GitHub repos with stars, license and last commit date, academic work,
 patents. For each occupant, state how close it is to the idea and what it
-does not cover. The gaps are more useful than the list.
+does not cover. The gaps are more useful than the list. The thread also
+records which buyer segment each occupant sells to, because the report maps
+occupants onto the market.
 
 ### 2. Adjacent incumbents
 Which established categories already solve this as a feature, and who would
@@ -84,6 +86,9 @@ value, pivots, layoffs, decline in adjacent public companies. Then who the
 buyer is, what they actually pay, and whether that segment can pay at all.
 Be adversarial toward the business case. A thread briefed to find
 competitors will never find the graveyard, which is why this is separate.
+The same thread sizes the market bottom-up: buyer counts from primary
+sources times what each segment actually pays, per segment, as a range. It
+does not quote syndicated market-size reports.
 
 ### 4. Commodity floor
 How much of this is already free or bundled: frontier model capabilities,
@@ -197,12 +202,17 @@ Build the page from `references/report-template.html`, which carries all
 the CSS and the header. Fill its slots as the "Report page" section of
 `references/thread-prompts.md` describes, and write the content to the
 "Report format" block exactly: a metadata block (idea, title, slug, date,
-label, the three label reads, top occupants) that later runs match against
-without reading the body, then nine HTML sections in a fixed order, under
-1,500 words, no em dashes. Do not write a `.md` report, and do not add or
+label, the three label reads, top occupants, market size) that later runs
+match against without reading the body, then ten HTML sections in a fixed
+order, under 1,800 words, no em dashes. Do not write a `.md` report, and do not add or
 change CSS; every report should look like the same publication.
 
-Section 8 is the roast: up to 300 words on why the idea is stupid. Be
+Section 5 is the market: a bottom-up size for each buyer segment, and a map
+of which occupants sell into which segment. The row no occupant addresses,
+if there is one, is the most useful line in it. The size is a range with
+its arithmetic shown, never a single confident number.
+
+Section 9 is the roast: up to 300 words on why the idea is stupid. Be
 properly critical: least charitable reading, every weak point, no hedging,
 no silver lining, profanity welcome. Write it yourself during
 synthesis; it is not a critic agent and does not change any other section.
@@ -227,7 +237,7 @@ any browser.
 
 Print the summary described in the "Conversation summary" block of
 `references/thread-prompts.md`, then the artifact link if there is one and
-the path to the saved file. Nobody reads 1,500 words in a terminal.
+the path to the saved file. Nobody reads 1,800 words in a terminal.
 
 ## Known limits
 
@@ -236,6 +246,9 @@ State these in the report when they apply.
 - Absence of evidence is weak evidence here. Small competitors and dead
   companies are both poorly indexed.
 - Pricing for enterprise tools is usually sales-gated and unavailable.
+- The market size is a bottom-up estimate from public buyer counts and
+  published prices. It is a range with a named weakest input, not a
+  forecast, and it is blank where either input is missing.
 - Volume of search results is not evidence of market size; much of it is
   vendors writing about each other.
 - The report says whether a space is occupied and whether the need is

@@ -68,7 +68,8 @@ class Prompts(unittest.TestCase):
         system = ic.synthesis_system(self.blocks)
         self.assertIsNone(PLACEHOLDER.search(system))
         for needle in ("label_reads:", "What would have to be true", "The roast",
-                       ic.SUMMARY_MARK, "At most 150 words"):
+                       ic.SUMMARY_MARK, "At most 180 words",
+                       "market_size:", "The market, sized and mapped"):
             self.assertIn(needle, system)
 
     def test_fill_rejects_a_placeholder_with_no_value(self):
@@ -201,7 +202,8 @@ class Labels(unittest.TestCase):
 class ReportPage(unittest.TestCase):
     SYNTHESIS = (
         "---\nidea: a thing -- with a dash\ntitle: Thing Check\nslug: wrong\n"
-        "label: Open\nlabel_reads: [Open, Open, Open]\ntop_occupants: [A, B]\n---\n\n"
+        "label: Open\nlabel_reads: [Open, Open, Open]\ntop_occupants: [A, B]\n"
+        "market_size: $1M to $2M per year\n---\n\n"
         '<section id="idea"><h2>The idea, as understood</h2><p>Body</p></section>\n'
         "<script>alert(1)</script>\n"
         "=== SUMMARY ===\nShort summary."
@@ -239,6 +241,7 @@ class ReportPage(unittest.TestCase):
         self.assertEqual(meta["label"], "Split")
         self.assertEqual(meta["label_reads"], "[Open, Crowded, Saturated]")
         self.assertEqual(meta["top_occupants"], "[A, B]")
+        self.assertEqual(meta["market_size"], "$1M to $2M per year")
         self.assertEqual(meta["idea"], "a thing - with a dash")
 
     def test_scale_marks_each_read_on_its_stop(self):

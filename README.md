@@ -18,7 +18,7 @@ inside a project to install it for that project only. Then ask Claude
 something like "does this already exist: a tool that ..." or "is anyone
 doing X" or "run a prior-art check on this idea". The skill restates the
 idea, launches four research subagents in parallel (two of them run
-twice, independently), then synthesizes a report under 1,500 words, roast
+twice, independently), then synthesizes a report under 1,800 words, roast
 included.
 
 **Via the Claude API.** The `api/` folder has a standalone Python runner
@@ -56,6 +56,11 @@ reliably finds competitors and nothing else.
    competitors will never find the graveyard, and a thread briefed to find
    the graveyard will not think about pricing, so both live in the most
    skeptical brief.
+   It also sizes the market bottom-up, per buyer segment: a buyer count
+   from a primary source times what that segment actually pays, as a
+   range. The report maps each occupant onto the segment it sells to, so
+   a segment nobody addresses is visible. Syndicated market-size reports
+   are not used.
 4. **Commodity floor.** How much of this a frontier model, open source, or
    an existing subscription already does for free. The remaining delta is
    the only thing that could ever be sold.
@@ -170,7 +175,7 @@ shows the label on a three-stop scale with each independent read marked on
 it. In a session that can publish artifacts, the skill publishes the page
 and gives you the link; artifacts are private until you share them.
 Without that tool, the saved file opens in any browser. The conversation
-gets a summary of at most 150 words, the link and the file path. The page
+gets a summary of at most 180 words, the link and the file path. The page
 uses fonts already on your machine and loads nothing from other sites, so
 opening a report about a private idea contacts nobody.
 
