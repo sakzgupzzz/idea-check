@@ -57,8 +57,8 @@ short extra request before the research starts.
    compares its space and best-wedge labels with Reader 1's and writes
    `replication: agrees` or `replication: differs: ...` to the metadata;
    a difference sets `confidence` to low.
-4. Runs one synthesis pass that writes the nine report sections as HTML,
-   then prints a summary of at most 150 words. There is no critic or
+4. Runs one synthesis pass that writes the ten report sections as HTML,
+   then prints a summary of at most 180 words. There is no critic or
    debate pass, by design (see the top-level README). The runner drops the
    sections into `../references/report-template.html`, draws the label
    scale, and sets `slug`, `date`, `label` and `label_reads` in the page's

@@ -18,7 +18,7 @@ Usage:
 Outputs:
     <out>/<run>.html                    the report page, metadata in its first lines
     <out>/notes/<run>/                  each thread's notes and each read
-    stdout                              a summary of at most 150 words
+    stdout                              a summary of at most 180 words
 
 <run> is YYYY-MM-DD-<slug>, with -2, -3 ... appended if that name is taken.
 """
@@ -201,7 +201,7 @@ def synthesis_system(blocks: dict[str, str]) -> str:
         "replication read, all given in the user message.",
         fill(blocks["Synthesis rules"]),
         "Output exactly this structure and nothing before it: the metadata "
-        "block between two lines containing only ---, then the nine sections "
+        "block between two lines containing only ---, then the ten sections "
         "as raw HTML with no code fence around them.",
         fill(blocks["Report format"]),
         f"After the report, a line containing only:\n{SUMMARY_MARK}\n"
@@ -269,8 +269,8 @@ def _unfence(text: str) -> str:
     return re.sub(r"^```[a-z]*\n(.*)\n```$", r"\1", text.strip(), flags=re.S)
 
 
-SECTION_IDS = ("idea", "occupants", "graveyard", "economics", "floor",
-               "label", "conditions", "roast", "sources")
+SECTION_IDS = ("idea", "occupants", "graveyard", "economics", "market",
+               "floor", "label", "conditions", "roast", "sources")
 ALLOWED_TAGS = frozenset("""
     section h2 h3 p ul ol li strong em code a blockquote br
     div span table thead tbody tr th td
@@ -396,6 +396,7 @@ def render_report(template: str, fields: dict[str, str], sections: str, *,
         "replication": replication or "not run",
         "confidence": confidence(fields, limited, replication),
         "top_occupants": fields.get("top_occupants", "[]"),
+        "market_size": fields.get("market_size", "not sizable"),
     }
     # "--" would end the HTML comment the metadata sits in.
     meta_text = "\n".join(k + ": " + re.sub(r"-{2,}", "-", v) for k, v in meta.items())
