@@ -30,6 +30,17 @@ and through what channel. If they did not, write "framing not given" and
 do not assume a team size or sales motion. Framing shapes the conditions
 in the report, not the label.
 
+Record what the idea is for: a product to sell, or a tool for the
+builder's own use. Say it in the restatement, because the threads read it
+there. A tool for the builder's own use has no buyer, so the report covers
+what it costs to build and keep running in place of who pays.
+
+If the idea leaves a slot open ("pick one domain", "for some industry"),
+do not research the generic version. The generic version is always the
+most occupied reading, and it says nothing about the version the user
+would build. Ask which filling they mean; if they are away, pick the most
+specific plausible one and name it in the restatement.
+
 Pick the entity type: software product, hardware product, service, research
 direction, or content. This changes which sources matter. Software leans on
 package registries and GitHub; hardware leans on patents; services lean on
@@ -43,6 +54,13 @@ with the user whether to run fresh research or extend the earlier report.
 Repeating a check you already ran is the most common waste in this workflow.
 (`examples/` holds published sample reports, not the user's own checks; do
 not match against it.)
+
+If the skill directory is read-only or absent, use a `checks/` folder in
+the session's working directory and say in the summary where the report
+was saved. In a cloud session that folder starts empty every time, so an
+empty folder does not mean no earlier check exists: if the session can
+list published artifacts or search past chats, search those for the
+idea's key terms before calling this a first run.
 
 Create a notes directory in the scratchpad for this run. Each thread writes
 its findings there so the synthesis works from files, not from memory of
@@ -225,7 +243,10 @@ idea, not at the user.
 If the session has a tool for publishing an artifact or page, publish the
 `.html` file with it as soon as it is written and give the user the link.
 This is how the report is meant to be read. The template is already in
-the form an artifact page takes, so publish the file as it is. Use the
+the form an artifact page takes, so publish the file as it is. If the
+publishing tool refuses it for not opening with `<!DOCTYPE html>`, publish
+a copy with that line added at the top and leave the saved file as
+written, since later runs read its first lines. Use the
 report's `title` as the page title. Published artifacts are private until
 the user shares them, so publish without asking.
 

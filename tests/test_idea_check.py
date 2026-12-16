@@ -44,6 +44,14 @@ class Prompts(unittest.TestCase):
             self.assertIn("Reply with your full findings", prompt)
             self.assertNotIn("summary under 200 words", prompt)
 
+    def test_threads_report_findings_without_a_conclusion(self):
+        # A bottom line in the notes anchors the three readers, who are
+        # meant to label the landscape from the findings alone.
+        for _, title in ic.THREADS:
+            prompt = ic.thread_prompt(self.blocks, title, IDEA, "service")
+            self.assertIn("Report findings only", prompt)
+        self.assertIn("Report findings only", self.blocks["Output instruction: skill"])
+
     def test_skill_output_instruction_uses_only_known_placeholders(self):
         out = ic.fill(self.blocks["Output instruction: skill"],
                       NOTES_DIR="/tmp/notes", FILENAME="prior-art")

@@ -60,7 +60,12 @@ each finding "vendor claim" or "independent" and say what the independent
 evidence is (a user review, a filing, a repo, a paper, press coverage that
 is not a rewritten press release).
 
-Use web search and fetch. Prefer primary sources: the product's own pricing
+Search for the idea, never for the person behind it: keep the user's name,
+employer, location and project names out of every query.
+
+Use web search and fetch. If GitHub pages or its API are blocked, try the
+`gh` command line tool before listing a repo under "Not checked".
+Prefer primary sources: the product's own pricing
 page for pricing, the GitHub repo page for stars and last commit, Google
 Patents or USPTO for patents, arXiv or a journal for papers, Crunchbase or
 press for shutdowns and acquisitions.
@@ -75,7 +80,10 @@ also put "DEPTH: LIMITED" on the first line of your findings.
 ```
 Write your full findings to {NOTES_DIR}/{FILENAME}.md in markdown, with a
 "Findings", "Found nothing" (if any), "Discarded sources", and "Not checked"
-section. Then reply with a summary under 200 words.
+section. Report findings only: do not write a bottom line, an overall
+conclusion or a label for the landscape. Separate readers label it from
+your findings, and a conclusion in the notes would decide it for them.
+Then reply with a summary under 200 words.
 ```
 
 ## Output instruction: API
@@ -84,6 +92,8 @@ section. Then reply with a summary under 200 words.
 Reply with your full findings in markdown, with a "Findings", "Found
 nothing" (if any), "Discarded sources", and "Not checked" section. Do not
 shorten them into a summary; your reply is the only record of this research.
+Report findings only: no bottom line, overall conclusion or label for the
+landscape, because separate readers label it from your findings.
 ```
 
 ## Replication instruction
@@ -201,7 +211,11 @@ buyers into three to six segments that do not overlap. For each, find a
 count of buyers from a primary source (a census or labor statistic, a
 registry, a regulator's list, an industry association count, a filing) and
 multiply it by what that segment actually pays per year, taken from part
-two. Give each segment as a low to high range with the arithmetic shown,
+two. Use the price of the closest comparable to what this idea would
+actually deliver. If the only prices on record are for a broader suite
+that sells more than the idea does, say so, treat the result as a
+ceiling, and call it existing spend, not this idea's market.
+Give each segment as a low to high range with the arithmetic shown,
 and say which input is the weakest. If a primary source gives a growth rate
 for the buyer count or the spend, state it with its source; do not forecast
 otherwise. Do not cite a syndicated market-sizing report for the size. If a
@@ -212,7 +226,10 @@ which input is missing. A range with a named weak input is the goal; a
 single confident number is a failure.
 
 The question is whether this is a viable business, not whether it is
-technically possible.
+technically possible. If the idea says it is for the builder's own use
+and not for sale, still report the graveyard, and replace parts two and
+three with what it costs to build and keep running against what it
+replaces.
 ```
 
 ## Thread 4: commodity floor
@@ -225,8 +242,8 @@ Research how much of this idea is already available free or bundled: {IDEA}
 Entity type: {TYPE}
 
 Cover: what a competent frontier model with web search already does unaided
-(describe what you would get from pasting the idea's core task into a
-current frontier model); open source projects that cover part of it, with
+(do not only describe it: run the idea's core task once yourself on a
+small slice, then report what came out and where it fell short); open source projects that cover part of it, with
 stars and last commit; features inside subscriptions the target user
 probably already pays for (office suites, cloud consoles, IDEs, CRMs,
 whatever fits the segment).
@@ -256,6 +273,8 @@ Counting rules, for every label:
   they shut out every new entrant.
 - A thread marked DEPTH: LIMITED cannot establish coverage or a met need
   by its silence.
+- If the idea says it is for the builder's own use and not for sale, the
+  cannot-pay clause under Saturated does not apply.
 
 - Open: no occupant is shown doing the core component for this buyer, and
   the notes show the need behind it persists. Other components may be
@@ -363,7 +382,8 @@ conditions under which the idea survives. The one exception is the section
 called "The roast", which is deliberately one-sided and is labelled as
 such; keep its tone out of every other section.
 
-Report all three reader labels verbatim, with their reasoning. If they
+Report all three reader labels verbatim. Their reasoning may be cut to
+one quoted sentence each. If they
 disagree, say which evidence each reader weighted and leave the
 disagreement visible. Do not average, and do not pick a winner.
 
@@ -493,7 +513,7 @@ falsified</span>. No inline styles, no scripts, no images. Escape &, < and
 10. Sources, and sources discarded. Every cited URL, then the discarded
    sources from all four threads with a one-phrase reason each.
 
-Keep the ten sections under 1,800 words of text. Prose by default; a
+Keep sections 1 to 9 under 1,800 words of text; section 10 does not count. Prose by default; a
 table only where comparison is genuinely needed (for example several
 occupants with pricing). No em dashes anywhere.
 ```
@@ -536,6 +556,7 @@ At most 180 words: the landscape label and whether the three reads agreed,
 the best wedge and its label, the confidence if low, the two or three
 closest occupants, the market size range with its weakest input, the
 segment no occupant addresses if there is one, and the single most
-decisive finding.
+decisive finding. Then the one condition from section 8 most worth
+testing, with the test that would settle it.
 End with the single harshest line from the roast, quoted.
 ```
